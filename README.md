@@ -41,6 +41,23 @@ release in `CHANGELOG.md` using a `## vMAJOR.MINOR.PATCH` heading.
 - Merging a pull request into `main` creates the matching Git tag and GitHub release.
 - Deployments run for pushed `v*` tags or manually for a selected tag.
 
+## Comment commands
+
+The AI workflows are thin callers of
+[`fbrissi/github-actions`](https://github.com/fbrissi/github-actions) and react
+to issue and pull request comments from people with write access. Usage,
+arguments, and permissions are in the canonical
+[comment commands table](https://github.com/fbrissi/github-actions#comment-commands).
+This repository enables only:
+
+- `/ai-complement` and its alias `/ai-complemente`
+  (`.github/workflows/ai-complement.yml`): runs as the `AGENT_APP_*` App in the
+  `code-review` environment; its commits go to the pull request head branch,
+  never `main`, and then follow the AI pull-request loop described in
+  `AGENTS.md` (Releases).
+
+There is no `ai-resume.yml` caller, so `/ai-resume` does nothing here.
+
 ## Folder Structure
 
 ```text
