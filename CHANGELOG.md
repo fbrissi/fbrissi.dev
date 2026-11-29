@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.5
+
+### Changed
+
+- Documentation: the README lists the comment commands this repository enables (`/ai-complement`) and links to the canonical `fbrissi/github-actions` comment commands table. No site change.
+
 ## v0.5.4
 
 ### Added
