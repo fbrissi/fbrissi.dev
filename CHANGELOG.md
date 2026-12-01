@@ -7,7 +7,8 @@ All notable changes to this project are documented here. Release versions follow
 
 ### Added
 
-- Branch Update (`.github/workflows/branch-update.yml`, `fbrissi/github-actions` v1.34.0): run by hand from `main`, once per branch, it brings a branch up to date with another (`source`, default `main`), for example a `release/*` branch that missed a hotfix. An agent reviews the incoming commits read-only in the `code-review` environment, and only a `safe` verdict updates the target, with a non-forced fast-forward or a merge commit; conflicts are left for a person. `dry_run` inspects and decides without updating. No site change.
+- Branch Update (`.github/workflows/branch-update.yml`, `fbrissi/github-actions` v1.34.0): run by hand from `main`, once per branch, it brings a branch up to date with another (`source`, default `main`), for example a `release/*` branch that missed a hotfix. An agent reviews the incoming commits read-only in the `code-review` environment, and only a `safe` verdict updates the target, with a non-forced fast-forward or a merge commit; conflicts are left for a person. `dry_run` inspects and decides without updating.
+- Branch Update suggestion and command (`.github/workflows/branch-update-command.yml`, `fbrissi/github-actions` v1.35.0): when Quality Checks fails on a pull request whose `release/*` base is behind `main` or whose head is behind its base, a comment suggests the update and mentions the responsible people; a `/branch-update` comment by someone with write access runs Branch Update for `main` into the base, then the base into the head, each after a safe read-only review, never forced. No site change.
 
 ## v0.5.5
 
