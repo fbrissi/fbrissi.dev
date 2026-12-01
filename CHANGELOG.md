@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.6
+
+### Security
+
+- Dependencies: the transitive `cross-spawn` moves from 7.0.6 to 7.1.2 in `yarn.lock`, fixing critical advisory GHSA-ghv9-86vm-4v8m. No site change.
+
 ## v0.5.5
 
 ### Changed
