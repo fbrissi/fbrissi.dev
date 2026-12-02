@@ -32,7 +32,7 @@ jobs:
       instructions: ${{ inputs.instructions }}
       # The environment of the Code Review job (the default of the shared Code Review workflow).
       environment: code-review
-      ai-skills-ref: v0.15.0
+      ai-skills-ref: v0.22.0
       harness: ${{ vars.AI_HARNESS }}
       opencode-model: ${{ vars.OPENCODE_MODEL }}
       opencode-variant: ${{ vars.OPENCODE_VARIANT }}
