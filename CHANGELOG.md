@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.8
+
+### Changed
+
+- AI workflows (QA, PR Fix, Merge Decision, AI Complement, dependency update) run `fbrissi/ai-skills` v0.22.0 instead of v0.15.0 (v0.18.0 for AI Complement), so they get the skill fixes since then. AI QA now answers `changes-required` when the environment blocks the scenarios that cover a runtime change, instead of approving on static checks, and checks the content of downloaded documents. No site change.
+
 ## v0.5.7
 
 ### Added
