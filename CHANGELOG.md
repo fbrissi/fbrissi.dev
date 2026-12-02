@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.9
+
+### Changed
+
+- AI QA runs only on pull requests that change what the site, the Workers, or the E2E suite run (`src/`, `public/`, `workers/` with its migrations, `e2e/`, the content build scripts, the Next.js, TypeScript, and Playwright config, dependencies, and the containers). Pull requests that only touch docs, CI, `CHANGELOG.md`, Terraform, unit tests, or CI scripts, and syncs of `main` into a release branch, get a passing `AI QA` check without starting the agent (`fbrissi/github-actions` v1.41.0 `run-paths` and `skip-synced-from-default`). No site change.
+
 ## v0.5.8
 
 ### Changed
