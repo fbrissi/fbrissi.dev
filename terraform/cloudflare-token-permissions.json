@@ -86,6 +86,17 @@
         }
       ]
     },
+    "cloudflare_email_routing_settings": {
+      "endpoints": [
+        "/zones/{zone_id}/email/routing"
+      ],
+      "permissions": [
+        {
+          "scope": "zone",
+          "group": "Zone Settings Write"
+        }
+      ]
+    },
     "cloudflare_pages_domain": {
       "endpoints": [
         "/accounts/{account_id}/pages/projects/{project_name}/domains",
