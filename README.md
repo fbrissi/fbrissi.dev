@@ -9,7 +9,7 @@ Public portfolio for Filipe Bojikian Rissi.
 - TypeScript
 - Cloudflare Pages
 - Cloudflare Workers (contact form)
-- Cloudflare Email Routing (free email forwarding)
+- Cloudflare Email Routing (free email forwarding, plus addressing on: `name+tag@` is delivered like `name@`)
 - Cloudflare Turnstile (anti-spam)
 - Terraform
 - GitHub Actions

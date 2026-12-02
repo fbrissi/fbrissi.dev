@@ -82,6 +82,13 @@ resource "cloudflare_email_routing_catch_all" "drop" {
   depends_on = [cloudflare_email_routing_dns.domain]
 }
 
+# Plus addressing (name+tag@): mail to a subaddress matches the rule of its base address.
+resource "cloudflare_email_routing_settings" "domain" {
+  zone_id            = local.cloudflare_zone_id
+  support_subaddress = true
+  depends_on         = [cloudflare_email_routing_dns.domain]
+}
+
 # Public contact address forwarded through Cloudflare Email Routing.
 resource "cloudflare_email_routing_rule" "public_contact" {
   zone_id = local.cloudflare_zone_id
