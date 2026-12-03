@@ -37,10 +37,10 @@ jobs:
       environment: code-review
       ai-skills-ref: v0.22.0
       harness: ${{ vars.AI_HARNESS }}
-      opencode-model: ${{ vars.OPENCODE_MODEL }}
-      opencode-variant: ${{ vars.OPENCODE_VARIANT }}
-      claude-model: ${{ vars.CLAUDE_MODEL }}
-      claude-effort: ${{ vars.CLAUDE_EFFORT }}
+      opencode-model: ${{ vars.OPENCODE_MODEL_PR_FIX || vars.OPENCODE_MODEL }}
+      opencode-variant: ${{ vars.OPENCODE_VARIANT_PR_FIX || vars.OPENCODE_VARIANT }}
+      claude-model: ${{ vars.CLAUDE_MODEL_PR_FIX || vars.CLAUDE_MODEL }}
+      claude-effort: ${{ vars.CLAUDE_EFFORT_PR_FIX || vars.CLAUDE_EFFORT }}
       node-version: "24"
       node-cache: yarn
       install-command: yarn install --frozen-lockfile

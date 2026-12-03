@@ -43,10 +43,10 @@ jobs:
       instructions: ${{ inputs.instructions }}
       environment: code-review
       harness: ${{ vars.AI_HARNESS }}
-      opencode-model: ${{ vars.OPENCODE_MODEL }}
-      opencode-variant: ${{ vars.OPENCODE_VARIANT }}
-      claude-model: ${{ vars.CLAUDE_MODEL }}
-      claude-effort: ${{ vars.CLAUDE_EFFORT }}
+      opencode-model: ${{ vars.OPENCODE_MODEL_BRANCH_UPDATE || vars.OPENCODE_MODEL }}
+      opencode-variant: ${{ vars.OPENCODE_VARIANT_BRANCH_UPDATE || vars.OPENCODE_VARIANT }}
+      claude-model: ${{ vars.CLAUDE_MODEL_BRANCH_UPDATE || vars.CLAUDE_MODEL }}
+      claude-effort: ${{ vars.CLAUDE_EFFORT_BRANCH_UPDATE || vars.CLAUDE_EFFORT }}
     secrets:
       AGENT_APP_PRIVATE_KEY: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
       OPEN_AI_TOKEN: ${{ secrets.OPEN_AI_TOKEN }}
