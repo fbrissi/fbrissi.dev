@@ -38,10 +38,10 @@ jobs:
       environment: code-review
       ai-skills-ref: v0.22.0
       harness: ${{ vars.AI_HARNESS }}
-      opencode-model: ${{ vars.OPENCODE_MODEL }}
-      opencode-variant: ${{ vars.OPENCODE_VARIANT }}
-      claude-model: ${{ vars.CLAUDE_MODEL }}
-      claude-effort: ${{ vars.CLAUDE_EFFORT }}
+      opencode-model: ${{ vars.OPENCODE_MODEL_MERGE_DECISION || vars.OPENCODE_MODEL }}
+      opencode-variant: ${{ vars.OPENCODE_VARIANT_MERGE_DECISION || vars.OPENCODE_VARIANT }}
+      claude-model: ${{ vars.CLAUDE_MODEL_MERGE_DECISION || vars.CLAUDE_MODEL }}
+      claude-effort: ${{ vars.CLAUDE_EFFORT_MERGE_DECISION || vars.CLAUDE_EFFORT }}
     secrets:
       AGENT_APP_PRIVATE_KEY: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
       OPEN_AI_TOKEN: ${{ secrets.OPEN_AI_TOKEN }}

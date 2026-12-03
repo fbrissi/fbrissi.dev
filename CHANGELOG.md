@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.10
+
+### Changed
+
+- AI workflows (QA, PR Fix, Merge Decision, AI Complement, Branch Update, dependency update) read per-stage model variables: `CLAUDE_MODEL_<STAGE>`, `CLAUDE_EFFORT_<STAGE>`, `OPENCODE_MODEL_<STAGE>`, and `OPENCODE_VARIANT_<STAGE>` override `CLAUDE_MODEL`, `CLAUDE_EFFORT`, `OPENCODE_MODEL`, and `OPENCODE_VARIANT` for one stage and fall back to them when unset, so nothing changes until a stage variable is set. `AGENTS.md` documents the stages and `AI_RTK`. No site change.
+
 ## v0.5.9
 
 ### Changed
