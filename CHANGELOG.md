@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.13
+
+### Changed
+
+- Workflow callers use `fbrissi/github-actions` `@v2` (was `@v1`); `pr-fix` passes `merge-workflow: merge-decision.yml` so a green head gets the merge decision after `max-rounds`.
+
 ## v0.5.12
 
 ### Changed
