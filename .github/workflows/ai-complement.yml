@@ -21,7 +21,7 @@ jobs:
     permissions: {}
     with:
       environment: code-review
-      ai-skills-ref: v0.24.0
+      ai-skills-ref: v0.25.0
       harness: ${{ vars.AI_HARNESS }}
       opencode-model: ${{ vars.OPENCODE_MODEL_COMPLEMENT || vars.OPENCODE_MODEL }}
       opencode-variant: ${{ vars.OPENCODE_VARIANT_COMPLEMENT || vars.OPENCODE_VARIANT }}
