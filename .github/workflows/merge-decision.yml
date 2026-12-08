@@ -36,7 +36,7 @@ jobs:
       branch-prefixes: release/ hotfix/ bugfix/
       fix-branch-prefixes: release/ hotfix/ bugfix/
       environment: code-review
-      ai-skills-ref: v0.25.0
+      ai-skills-ref: v1
       harness: ${{ vars.AI_HARNESS }}
       opencode-model: ${{ vars.OPENCODE_MODEL_MERGE_DECISION || vars.OPENCODE_MODEL }}
       opencode-variant: ${{ vars.OPENCODE_VARIANT_MERGE_DECISION || vars.OPENCODE_VARIANT }}

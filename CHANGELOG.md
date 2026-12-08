@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.14
+
+### Changed
+
+- AI workflows (QA, PR Fix, Merge Decision, AI Complement, dependency update) pin `ai-skills-ref` to the moving major tag `v1` (was `v0.25.0`), so compatible `fbrissi/ai-skills` releases apply without a pin bump.
+
 ## v0.5.13
 
 ### Changed
