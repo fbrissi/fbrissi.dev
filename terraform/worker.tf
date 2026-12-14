@@ -46,18 +46,6 @@ resource "cloudflare_queue" "study_group_notify_sandbox_dead_letter" {
   queue_name = "${local.project_name}-sandbox-study-group-notify-dlq"
 }
 
-# Turnstile Widget (anti-spam)
-resource "cloudflare_turnstile_widget" "contact_form" {
-  account_id = local.cloudflare_account_id
-  name       = "${local.project_name}-contact-form"
-  domains    = concat([local.custom_domain, "www.${local.custom_domain}"], local.sandbox_enabled ? [local.sandbox_domain] : [])
-  mode       = "managed"
-
-  lifecycle {
-    create_before_destroy = true
-  }
-}
-
 # Email Routing was enabled manually; the imports adopt the zone setting and the catch-all rule.
 import {
   to = cloudflare_email_routing_dns.domain

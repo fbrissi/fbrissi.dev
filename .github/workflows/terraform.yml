@@ -1,0 +1,23 @@
+name: Terraform
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  terraform:
+    uses: fbrissi/github-actions/.github/workflows/terraform.yml@v2
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+      statuses: write
+    with:
+      roots: |
+        [
+          {"name": "infra", "dir": "terraform"}
+        ]

@@ -1,21 +1,85 @@
 # Terraform
 
-Terraform Cloud workspace `fbrissi-dev` applies this directory after a release
-pull request is merged into `main`. See the root [README](../README.md) for the
-manual credentials and the release flow.
+## Backend and workflow
+
+HCP Terraform is no longer used. The state lives in S3 under the key
+`state/fbrissi/fbrissi.dev/infra.tfstate` (partial `backend "s3" {}` in
+`versions.tf`, S3 native lock). The backend bucket, the GitHub OIDC plan and
+apply roles and the secret below come from a bootstrap root outside this
+repository.
+
+[`.github/workflows/terraform.yml`](../.github/workflows/terraform.yml) calls
+the shared
+[`terraform.yml`](https://github.com/fbrissi/github-actions/blob/main/docs/workflows/terraform.md)
+workflow with the root `infra` (this directory): every pull request that changes
+it gets a plan comment, and `/apply` applies the saved plan of the reviewed
+commit. Apply before merging: the release no longer waits for an apply after the
+merge.
+
+### Credentials secret
+
+Secrets live only in AWS Secrets Manager, and Terraform never stores a secret
+in the state or a saved plan: the provider credential variables are
+`ephemeral`. The workflow exports the keys of the JSON secret
+`terraform/fbrissi/fbrissi.dev` (masked) before plan and apply:
+
+| Key | Used by |
+| --- | --- |
+| `TF_VAR_CLOUDFLARE_API_TOKEN` | Cloudflare provider |
+| `TF_VAR_GITHUB_APP_ID` | GitHub provider (`rissi-terraform` App) |
+| `TF_VAR_GITHUB_APP_INSTALLATION_ID` | GitHub provider |
+| `TF_VAR_GITHUB_APP_PEM_FILE` | GitHub provider |
+| `TF_VAR_SENTRY_AUTH_TOKEN` | Sentry provider |
+
+AWS needs no key: the provider uses the OIDC role of the job.
+
+### Moved out of Terraform
+
+These objects keep a secret value in their state, so they were removed from the
+configuration without being destroyed: they still exist and keep working, but
+Terraform no longer creates, rotates or deletes them. Each is to move into
+Secrets Manager with a rotator from `fbrissi/secrets-rotation`.
+
+| Former address | Live object |
+| --- | --- |
+| `cloudflare_account_token.deploy` | Cloudflare deployment token (GitHub secret `CLOUDFLARE_DEPLOY_API_TOKEN`) |
+| `cloudflare_turnstile_widget.contact_form` | Turnstile widget `fbrissi-dev-contact-form` (GitHub secret `TURNSTILE_SECRET_KEY`); its domains are no longer updated when the sandbox is turned on or off |
+| `aws_iam_access_key.gmail_smtp` | SES SMTP key of the `fbrissi-dev-gmail-smtp` user (Gmail and Spark "Send mail as"; former outputs `gmail_smtp_username` and `gmail_smtp_password`) |
+| `aws_iam_access_key.study_group_mailer` | SES key of the study group mailer (GitHub secrets `STUDY_GROUP_SES_ACCESS_KEY_ID`, `STUDY_GROUP_SES_SECRET_ACCESS_KEY`) |
+| `aws_iam_access_key.study_group_mailer_sandbox` | Sandbox mailer key (none while the sandbox is off; GitHub secrets `STUDY_GROUP_SANDBOX_SES_*`) |
+| `random_password.study_group_unsubscribe_secret` | Unsubscribe link signing secret (GitHub secret `STUDY_GROUP_UNSUBSCRIBE_SECRET`); never rotate it, links already sent would break |
+| `sentry_key.production` | Sentry client key `production` and the public `SENTRY_DSN` repository variable derived from it (`github_actions_variable.sentry_dsn`) |
+| `github_actions_secret.*` (10) | `TURNSTILE_SECRET_KEY`, `CLOUDFLARE_DEPLOY_API_TOKEN`, `STUDY_GROUP_SES_ACCESS_KEY_ID`, `STUDY_GROUP_SES_SECRET_ACCESS_KEY`, `STUDY_GROUP_SANDBOX_SES_ACCESS_KEY_ID`, `STUDY_GROUP_SANDBOX_SES_SECRET_ACCESS_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `STUDY_GROUP_PLATFORM_ADMIN_EMAILS`, `STUDY_GROUP_UNSUBSCRIBE_SECRET` |
+
+The Terraform variables `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`
+and `STUDY_GROUP_PLATFORM_ADMIN_EMAILS` fed only those secrets and are gone.
+The Turnstile site key variables (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
+`VITE_TURNSTILE_SITE_KEY`) stay managed, read from the widget list.
+`rotate-credentials.yml` replaced these objects through HCP Terraform and was
+removed.
+
+### First plan on S3: state rebuild
+
+The HCP Terraform state could not be read, so
+[`state_rebuild.tf`](state_rebuild.tf) imports every managed object into the new
+state. The first plan must show only imports, plus in-place updates that the
+imports reveal and that you accept. Any create, replace or destroy is a stop: do
+not `/apply`; find why the object was not imported (an import runs only when its
+lookup finds exactly one object) and fix the import. Remove `state_rebuild.tf`
+after the first apply on S3.
 
 ## Credential permissions
 
 Each provider authenticates with a credential created by hand, so a new
-resource type can need a permission the credential lacks. The apply then fails
-after merge and blocks the release.
+resource type can need a permission the credential lacks. The plan or apply
+then fails on the pull request.
 
 | Provider | Credential | Permissions |
 | --- | --- | --- |
-| Cloudflare | API token in the GitHub secret `CLOUDFLARE_API_TOKEN`, copied to the Terraform Cloud variable `CLOUDFLARE_API_TOKEN` | [`cloudflare-token-permissions.json`](cloudflare-token-permissions.json) |
-| AWS | Manually created role `fbrissi-dev-terraform`, assumed through Terraform Cloud OIDC | Root README, "AWS Access" |
+| Cloudflare | API token in the GitHub secret `CLOUDFLARE_API_TOKEN`, copied to the `TF_VAR_CLOUDFLARE_API_TOKEN` key of the credentials secret | [`cloudflare-token-permissions.json`](cloudflare-token-permissions.json) |
+| AWS | Plan and apply roles of the Terraform workflow, assumed through GitHub OIDC | Bootstrap root |
 | GitHub | `rissi-terraform` GitHub App | Root README, "GitHub Secrets and Variables" |
-| Sentry | Internal integration token of the `oliblish` Sentry organization in the sensitive Terraform Cloud variable `SENTRY_AUTH_TOKEN` | Team and Project Read & Write, Organization Read (`sentry.tf`: team, project settings and client key); no automated check |
+| Sentry | Internal integration token of the `oliblish` Sentry organization in the `TF_VAR_SENTRY_AUTH_TOKEN` key of the credentials secret | Team and Project Read & Write, Organization Read (`sentry.tf`: team and project settings); no automated check |
 
 [`cloudflare-token-permissions.json`](cloudflare-token-permissions.json) is the
 only list of Cloudflare permission groups the token needs. It maps every
@@ -38,9 +102,9 @@ reusable workflow:
   error per missing permission group, naming the scope and the resource types
   that need it.
 
-It checks the GitHub secret, so the secret and the Terraform Cloud variable
-must hold the same token. Fork and Dependabot pull requests have no secrets and
-get a "not checked" warning. Do not merge while it is red: the release apply
+It checks the GitHub secret, so the secret and the `TF_VAR_CLOUDFLARE_API_TOKEN`
+key must hold the same token. Fork and Dependabot pull requests have no secrets and
+get a "not checked" warning. Do not `/apply` while it is red: the apply
 would fail the same way.
 
 To add a permission:
@@ -48,8 +112,8 @@ To add a permission:
 1. Add the type and its groups to the manifest.
 2. In the Cloudflare dashboard, edit the Terraform token and add the permission
    group with the scope shown in the check error.
-3. If you rolled the token instead, update the GitHub secret and run
-   `rotate-credentials.yml` in `manual` mode.
+3. If you rolled the token instead, update the GitHub secret and the
+   `TF_VAR_CLOUDFLARE_API_TOKEN` key of the credentials secret.
 4. Re-run the failed job.
 
 The token also needs Account API Tokens Read (granted by Account API Tokens
@@ -58,6 +122,6 @@ Write) so the live check can read its own policies.
 Current Cloudflare resource types and what they need are listed in the manifest.
 The R2 bucket for group icons (`r2.tf`, `cloudflare_r2_bucket`) needs **Workers
 R2 Storage Write** on the account scope of the Terraform token, and R2 must be
-enabled on the account first. The deployment token Terraform creates
-(`credentials.tf`) also gets Workers R2 Storage Read, for deploying the study
-group API Worker with its R2 binding.
+enabled on the account first. The deployment token (no longer managed here) has
+Workers R2 Storage Read, for deploying the study group API Worker with its R2
+binding.
