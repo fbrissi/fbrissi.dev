@@ -58,15 +58,13 @@ The Turnstile site key variables (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
 `rotate-credentials.yml` replaced these objects through HCP Terraform and was
 removed.
 
-### First plan on S3: state rebuild
+### First plan on S3: state cleanup
 
-The HCP Terraform state could not be read, so
-[`state_rebuild.tf`](state_rebuild.tf) imports every managed object into the new
-state. The first plan must show only imports, plus in-place updates that the
-imports reveal and that you accept. Any create, replace or destroy is a stop: do
-not `/apply`; find why the object was not imported (an import runs only when its
-lookup finds exactly one object) and fix the import. Remove `state_rebuild.tf`
-after the first apply on S3.
+The HCP Terraform state was copied to S3 unchanged.
+[`state_cleanup.tf`](state_cleanup.tf) forgets the objects moved out of
+Terraform without destroying them. The first plan must show only those removals
+("will no longer be managed by Terraform"). Any create, replace or destroy is a
+stop: do not `/apply`. Remove `state_cleanup.tf` after the first apply on S3.
 
 ## Credential permissions
 
