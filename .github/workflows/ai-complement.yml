@@ -17,9 +17,18 @@ jobs:
       startsWith(github.event.comment.body, '/ai-complement') &&
       github.event.comment.user.type != 'Bot' &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
-    uses: fbrissi/github-actions/.github/workflows/ai-complement.yml@v2
-    permissions: {}
+    uses: fbrissi/github-actions/.github/workflows/ai-complement.yml@v3
+    permissions:
+      id-token: write
     with:
+      aws-role-to-assume: ${{ vars.AI_MODELS_ROLE_ARN }}
+      secrets-id: ${{ vars.AI_MODELS_SECRET_ID }}
+      app-role-to-assume: ${{ vars.AI_APPS_ROLE_ARN }}
+      app-secrets-id: ${{ vars.AI_APPS_SECRET_ID }}
+      publish-environment: ai-publish
+      task-role-to-assume: ${{ vars.AI_TASK_ROLE_ARN }}
+      task-secrets-id: ${{ vars.AI_TASK_SECRET_ID }}
+      task-environment: ai-task
       environment: code-review
       ai-skills-ref: v1
       harness: ${{ vars.AI_HARNESS }}
@@ -32,8 +41,3 @@ jobs:
       dependency-cache-path: node_modules
       dependency-cache-prefix: code-review-deps-v1-node24
       dependency-cache-files: yarn.lock
-    secrets:
-      AGENT_APP_PRIVATE_KEY: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
-      OPEN_AI_TOKEN: ${{ secrets.OPEN_AI_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
