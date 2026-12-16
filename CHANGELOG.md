@@ -7,7 +7,7 @@ All notable changes to this project are documented here. Release versions follow
 
 ### Changed
 
-- Terraform moves from HCP Terraform to an S3 backend run by the shared `fbrissi/github-actions` Terraform workflow (`@v3`): the plan is posted on the pull request and `/apply` applies the saved plan. The HCP state was copied as is; objects that kept a secret in the state are forgotten without being destroyed (`terraform/state_cleanup.tf`). Plans read read-only provider credentials from `terraform/fbrissi/fbrissi.dev/plan` and applies write credentials from `terraform/fbrissi/fbrissi.dev` in AWS Secrets Manager; no provider credential is a GitHub secret. No site change.
+- Terraform moves from HCP Terraform to an S3 backend run by the shared `fbrissi/github-actions` Terraform workflow (`@v3`): the plan is posted on the pull request and `/apply` applies the saved plan. The HCP state was copied as is; objects that kept a secret in the state are forgotten without being destroyed (`terraform/state_cleanup.tf`). Plans read read-only provider credentials from `terraform/fbrissi/fbrissi.dev/plan` and applies write credentials from `terraform/fbrissi/fbrissi.dev` in AWS Secrets Manager; no provider credential is a GitHub secret. The fbrissi.dev project page (English and Portuguese) describes the new Terraform flow.
 
 ## v0.5.14
 
