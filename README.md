@@ -131,7 +131,8 @@ Configured manually:
   and variables write access and nothing else, `rissi-terraform-plan` with
   Variables read only. Applies run
   in the `terraform-infra` environment, which deploys only from `main`
-- Variable `AGENT_APP_CLIENT_ID` and secret `AGENT_APP_PRIVATE_KEY`: the
+- Variable `AGENT_APP_CLIENT_ID` (private key `AGENT_APP_PRIVATE_KEY` in AWS
+  Secrets Manager `ci/fbrissi/apps`, see AI credentials in `AGENTS.md`): the
   `rissi-agent-ai` GitHub App of the AI pull-request loop (the shared
   [Code Review](https://github.com/fbrissi/github-actions#code-review),
   [QA](https://github.com/fbrissi/github-actions#review-and-qa-in-separate-jobs),
@@ -139,8 +140,11 @@ Configured manually:
   [Merge Decision](https://github.com/fbrissi/github-actions#merge-decision),
   and the dependency updates), with Contents write, Pull requests write,
   Issues read, Checks read, Actions read, and Commit statuses read;
-  each shared workflow scopes its token to what it needs. Its jobs run in the
-  `code-review` environment. Labels `ai:auto-fix` (opts a pull request into PR
+  each shared workflow scopes its token to what it needs. The agent jobs run in
+  the `code-review` environment and the jobs that use the App key in
+  `ai-publish`; the AI Complement and dependency-update agents write as the
+  task App (`TASK_APP_CLIENT_ID`, key in `ci/fbrissi/task`) in `ai-task`.
+  Model tokens come from `ci/fbrissi/models`. Labels `ai:auto-fix` (opts a pull request into PR
   Fix), `ai:needs-human` (PR Fix escalation), and `ai:needs-approval` (a
   sign-off before the merge decision) must exist
 - Variables `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT_NAME`, and
