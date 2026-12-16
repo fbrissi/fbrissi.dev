@@ -9,6 +9,12 @@ All notable changes to this project are documented here. Release versions follow
 
 - Workflow callers use `fbrissi/github-actions` `@v3` (was `@v2`), and the AI workflows read their credentials from AWS Secrets Manager through GitHub OIDC, split by job (v3.4 split mode): model tokens (`ci/fbrissi/models`) for the agent jobs, the App key (`ci/fbrissi/apps`) only for publish jobs in the `ai-publish` environment, and a task App key (`ci/fbrissi/task`) for the AI Complement and dependency-update agents in `ai-task` (variables `AI_MODELS_*`, `AI_APPS_*`, `AI_TASK_*`, `TASK_APP_CLIENT_ID`). The callers grant `id-token: write` and no longer pass the AI GitHub secrets. The Cloudflare token permission check runs in `static` mode, so it no longer reads the `CLOUDFLARE_API_TOKEN` GitHub secret. No site change.
 
+## v0.5.17
+
+### Changed
+
+- Removes `terraform/state_cleanup.tf`: the first apply on S3 already forgot the objects moved out of Terraform. The study group D1 databases declare `read_replication = { mode = "disabled" }`, the value Cloudflare already has, so plans stop showing a permanent in-place update. No infrastructure or site change.
+
 ## v0.5.16
 
 ### Changed

@@ -64,13 +64,12 @@ The Turnstile site key variables (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
 `rotate-credentials.yml` replaced these objects through HCP Terraform and was
 removed.
 
-### First plan on S3: state cleanup
+### Move from HCP Terraform
 
-The HCP Terraform state was copied to S3 unchanged.
-[`state_cleanup.tf`](state_cleanup.tf) forgets the objects moved out of
-Terraform without destroying them. The first plan must show only those removals
-("will no longer be managed by Terraform"). Any create, replace or destroy is a
-stop: do not `/apply`. Remove `state_cleanup.tf` after the first apply on S3.
+The HCP Terraform state was copied to S3 unchanged, and the first apply on S3
+(v0.5.16) used `removed` blocks to forget the objects moved out of Terraform
+without destroying them, which also dropped their secret values from the state.
+Those blocks were deleted afterwards.
 
 ## Credential permissions
 
