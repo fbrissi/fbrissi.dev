@@ -46,7 +46,7 @@ Queueing decouples the public request from email delivery, keeps API responses f
 
 ## Infrastructure as Code
 
-Terraform manages the Cloudflare Pages project, custom domain, contact queue, Turnstile widget, and the GitHub Actions variable and secret required by deployments. Terraform Cloud remains part of the release path: releases that modify infrastructure wait for the corresponding apply before tagging and deploying application code.
+Terraform manages the Cloudflare Pages project, custom domain, contact queue, Turnstile widget, and the GitHub Actions variable and secret required by deployments. Terraform runs on GitHub Actions with an S3 backend and OIDC roles: every infrastructure pull request gets a plan, and the reviewed plan is applied before merge, so releases deploy application code without waiting for an apply.
 
 Local development mirrors production responsibilities with **Kool, Docker Compose, LocalStack SQS, and Mailpit**. This makes the complete form, queue, consumer, and email workflow testable without using production services.
 
@@ -58,7 +58,7 @@ The release workflow adds several operational safeguards:
 
 - pull requests must introduce exactly one Semantic Versioning changelog entry
 - release tags are validated before deployment
-- Terraform changes wait for the matching Terraform Cloud run
+- Terraform changes are planned on the pull request and applied before merge
 - tagged builds deploy the static application to Cloudflare Pages
 - contact Workers deploy independently through Wrangler
 - concurrency controls prevent overlapping production deployments
@@ -76,7 +76,7 @@ This project exercises practical experience across several engineering disciplin
 - **Frontend:** React, TypeScript, routing, responsive design, accessibility, Markdown rendering, and SEO
 - **Backend:** request validation, serverless APIs, asynchronous processing, email composition, and retry behavior
 - **Cloud:** Cloudflare Pages, Workers, Queues, Turnstile, Email Routing, and secret bindings
-- **Infrastructure:** Terraform, Terraform Cloud, environment separation, and Infrastructure as Code
+- **Infrastructure:** Terraform, S3 state backend, environment separation, and Infrastructure as Code
 - **Delivery:** GitHub Actions, release automation, Semantic Versioning, deployment orchestration, and quality gates
 - **Testing:** unit, component, route, Worker, integration-style local infrastructure tests, and strict coverage enforcement
 - **Architecture:** content boundaries, static-first delivery, event-driven workflows, security controls, and operational simplicity

@@ -3,11 +3,23 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
-## v0.5.15
+## v0.5.18
 
 ### Changed
 
 - Workflow callers use `fbrissi/github-actions` `@v3` (was `@v2`), and the AI workflows read their credentials from AWS Secrets Manager through GitHub OIDC, split by job (v3.4 split mode): model tokens (`ci/fbrissi/models`) for the agent jobs, the App key (`ci/fbrissi/apps`) only for publish jobs in the `ai-publish` environment, and a task App key (`ci/fbrissi/task`) for the AI Complement and dependency-update agents in `ai-task` (variables `AI_MODELS_*`, `AI_APPS_*`, `AI_TASK_*`, `TASK_APP_CLIENT_ID`). The callers grant `id-token: write` and no longer pass the AI GitHub secrets. The Cloudflare token permission check runs in `static` mode, so it no longer reads the `CLOUDFLARE_API_TOKEN` GitHub secret. No site change.
+
+## v0.5.16
+
+### Changed
+
+- Terraform moves from HCP Terraform to an S3 backend run by the shared `fbrissi/github-actions` Terraform workflow (`@v3`): the plan is posted on the pull request and `/apply` applies the saved plan. The HCP state was copied as is; objects that kept a secret in the state are forgotten without being destroyed (`terraform/state_cleanup.tf`). Plans read read-only provider credentials from `terraform/fbrissi/fbrissi.dev/plan` and applies write credentials from `terraform/fbrissi/fbrissi.dev` in AWS Secrets Manager; no provider credential is a GitHub secret, and the Cloudflare token permission check runs in `static` mode. The fbrissi.dev project page (English and Portuguese) describes the new Terraform flow.
+
+## v0.5.15
+
+### Changed
+
+- Adds the Terraform pull request workflow caller (`fbrissi/github-actions` `terraform.yml@v3`) to the default branch first, because `/plan` and `/apply` comments run the workflow file of the default branch. It plans nothing until the S3 backend move merges. No site change.
 
 ## v0.5.14
 
