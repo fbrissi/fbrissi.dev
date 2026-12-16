@@ -151,11 +151,6 @@ Configured manually:
   `NEXT_PUBLIC_OG_IMAGE`
 - Variable `CI_RUNNER`: optional runner label for every workflow job (defaults
   to `ubuntu-latest`)
-- Secret `STUDY_GROUP_SLUG`: secret path segment of the retired v0.3 board
-  (`/study-group/<slug>`); the build turns it into a 301 to the DevTalk group
-  in `_redirects`. Drop it in a later release
-- Secret `STUDY_GROUP_SESSION_SECRET` (long random string): signs the
-  short-lived sign-in cookies
 - Secret `STUDY_GROUP_EMAIL_ALLOWLIST` (only while the sandbox is enabled):
   comma-separated emails of the sandbox testers; the sandbox mailer emails
   nobody else
@@ -165,25 +160,36 @@ Configured manually:
   to the study group API Worker, and the SES key and the unsubscribe secret
   (plus the allowlist on the sandbox) to the study group mailer Worker
 
-Set by hand (formerly published by Terraform, see
-[Moved out of Terraform](terraform/README.md#moved-out-of-terraform)); they are
-to move to AWS Secrets Manager:
+Production deploy credentials live in the AWS Secrets Manager secret
+`deploy/fbrissi/fbrissi.dev` (one JSON, keys named like the environment
+variables below), read only by the role `deploy-fbrissi-fbrissi.dev` from the
+`production` environment (main and the `v*` tags). The Deploy workflow loads it
+after `yarn install` (variables `DEPLOY_ROLE_ARN`, `DEPLOY_SECRET_ID`); the
+secret's policy denies every other reader, admins included. Change a value with
+`put-secret-value` (`oliblish-dev/platform` `bootstrap/README.md`). Keys:
 
-- Secrets `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` (the Google
-  OAuth client created by hand, see [Study Groups](#3-study-groups)) and
+- `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` (the Google OAuth
+  client created by hand, see [Study Groups](#3-study-groups)) and
   `STUDY_GROUP_PLATFORM_ADMIN_EMAILS` (comma-separated Google emails of the
-  platform admins), and `STUDY_GROUP_UNSUBSCRIBE_SECRET` (generated once by `random_password`; it signs
-  the one-click unsubscribe links of the study group emails and is not rotated,
-  because a new value breaks the links in emails already sent)
-- Secrets `CLOUDFLARE_DEPLOY_API_TOKEN` (scoped deployment token used by the
-  production and sandbox deploys) and `TURNSTILE_SECRET_KEY`
-- Secrets `STUDY_GROUP_SES_ACCESS_KEY_ID` and
-  `STUDY_GROUP_SES_SECRET_ACCESS_KEY`: the access key of the
-  `fbrissi-dev-study-group-mailer` IAM user, which can only call
-  `ses:SendEmail` from `notifications@fbrissi.dev`. While the sandbox is
-  enabled, `STUDY_GROUP_SANDBOX_SES_ACCESS_KEY_ID` and
-  `STUDY_GROUP_SANDBOX_SES_SECRET_ACCESS_KEY` hold the separate key of
-  `fbrissi-dev-sandbox-study-group-mailer`
+  platform admins)
+- `STUDY_GROUP_UNSUBSCRIBE_SECRET` (generated once by `random_password`; it
+  signs the one-click unsubscribe links of the study group emails and is not
+  rotated, because a new value breaks the links in emails already sent)
+- `STUDY_GROUP_SESSION_SECRET` (long random string): signs the short-lived
+  sign-in cookies
+- `STUDY_GROUP_SLUG`: secret path segment of the retired v0.3 board
+  (`/study-group/<slug>`); the build turns it into a 301 to the DevTalk group
+  in `_redirects`. Drop it in a later release
+- `CLOUDFLARE_DEPLOY_API_TOKEN` (scoped deployment token) and
+  `TURNSTILE_SECRET_KEY`
+- `STUDY_GROUP_SES_ACCESS_KEY_ID` and `STUDY_GROUP_SES_SECRET_ACCESS_KEY`: the
+  access key of the `fbrissi-dev-study-group-mailer` IAM user, which can only
+  call `ses:SendEmail` from `notifications@fbrissi.dev`
+
+Deploy Sandbox (disabled) still reads GitHub secrets, including the sandbox SES
+key `STUDY_GROUP_SANDBOX_SES_*`; it moves to its own AWS secret when the sandbox
+is enabled again.
+
 - Variable `SENTRY_DSN`: the public client key of the `fbrissi-dev` Sentry
   project. The Deploy workflow builds the site with it
   (`NEXT_PUBLIC_SENTRY_DSN`) and passes it to the four Workers (`--var

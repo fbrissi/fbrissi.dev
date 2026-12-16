@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.20
+
+### Changed
+
+- The Deploy workflow reads its credentials from the AWS Secrets Manager secret `deploy/fbrissi/fbrissi.dev` (variables `DEPLOY_ROLE_ARN`, `DEPLOY_SECRET_ID`) through GitHub OIDC, in the `production` environment (main and the `v*` tags only), after `yarn install`, instead of GitHub secrets; it checks every key (now also `STUDY_GROUP_SLUG` and `TURNSTILE_SECRET_KEY`) before deploying anything. The one-shot `Deploy Secrets Seed` workflow is removed. No site change.
+
 ## v0.5.19
 
 ### Added
