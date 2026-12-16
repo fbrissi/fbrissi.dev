@@ -20,16 +20,19 @@ merge.
 
 Secrets live only in AWS Secrets Manager, and Terraform never stores a secret
 in the state or a saved plan: the provider credential variables are
-`ephemeral`. The workflow exports the keys of the JSON secret
-`terraform/fbrissi/fbrissi.dev` (masked) before plan and apply:
+`ephemeral`. The workflow exports the keys of a JSON secret (masked): plans
+read `terraform/fbrissi/fbrissi.dev/plan`, with read-only credentials, because
+the plan role trusts pull requests; applies read `terraform/fbrissi/fbrissi.dev`,
+with write credentials, through the `terraform-infra` environment. Both hold the
+same keys:
 
-| Key | Used by |
-| --- | --- |
-| `TF_VAR_CLOUDFLARE_API_TOKEN` | Cloudflare provider |
-| `TF_VAR_GITHUB_APP_ID` | GitHub provider (`rissi-terraform` App) |
-| `TF_VAR_GITHUB_APP_INSTALLATION_ID` | GitHub provider |
-| `TF_VAR_GITHUB_APP_PEM_FILE` | GitHub provider |
-| `TF_VAR_SENTRY_AUTH_TOKEN` | Sentry provider |
+| Key | Used by | Plan credential | Apply credential |
+| --- | --- | --- | --- |
+| `TF_VAR_CLOUDFLARE_API_TOKEN` | Cloudflare provider | Account API token `fbrissi.dev Terraform plan (read-only)` | Account API token `fbrissi.dev Terraform apply (write)` |
+| `TF_VAR_GITHUB_APP_ID` | GitHub provider | `rissi-terraform-plan` App (Variables read) | `rissi-terraform` App |
+| `TF_VAR_GITHUB_APP_INSTALLATION_ID` | GitHub provider | same App | same App |
+| `TF_VAR_GITHUB_APP_PEM_FILE` | GitHub provider | same App | same App |
+| `TF_VAR_SENTRY_AUTH_TOKEN` | Sentry provider | Internal integration `fbrissi.dev Terraform plan (read-only)` | Internal integration `fbrissi.dev Terraform apply (write)` |
 
 AWS needs no key: the provider uses the OIDC role of the job.
 
@@ -74,10 +77,10 @@ then fails on the pull request.
 
 | Provider | Credential | Permissions |
 | --- | --- | --- |
-| Cloudflare | API token in the GitHub secret `CLOUDFLARE_API_TOKEN`, copied to the `TF_VAR_CLOUDFLARE_API_TOKEN` key of the credentials secret | [`cloudflare-token-permissions.json`](cloudflare-token-permissions.json) |
+| Cloudflare | Account API tokens in the `TF_VAR_CLOUDFLARE_API_TOKEN` key of each credentials secret | Apply: [`cloudflare-token-permissions.json`](cloudflare-token-permissions.json). Plan: the Read group of each |
 | AWS | Plan and apply roles of the Terraform workflow, assumed through GitHub OIDC | Bootstrap root |
 | GitHub | `rissi-terraform` GitHub App | Root README, "GitHub Secrets and Variables" |
-| Sentry | Internal integration token of the `oliblish` Sentry organization in the `TF_VAR_SENTRY_AUTH_TOKEN` key of the credentials secret | Team and Project Read & Write, Organization Read (`sentry.tf`: team and project settings); no automated check |
+| Sentry | Internal integration tokens of the `oliblish` Sentry organization in the `TF_VAR_SENTRY_AUTH_TOKEN` key of each credentials secret | Apply: Team and Project Read & Write, Organization Read (`sentry.tf`: team and project settings). Plan: Team, Project and Organization Read. No automated check |
 
 [`cloudflare-token-permissions.json`](cloudflare-token-permissions.json) is the
 only list of Cloudflare permission groups the token needs. It maps every
@@ -91,28 +94,20 @@ action.
 The `Terraform / Cloudflare token permissions` job in
 `.github/workflows/quality-checks.yml` calls the shared
 [`terraform-permissions`](https://github.com/fbrissi/github-actions#terraform-permissions)
-reusable workflow:
-
-- Static, on every run: fails when a `.tf` file uses a Cloudflare type missing
-  from the manifest, or the manifest lists one no longer used.
-- Live, on pull requests that change `terraform/` or the workflow, on pushes to
-  `main`, and on manual runs: reads the token's own policies and fails with one
-  error per missing permission group, naming the scope and the resource types
-  that need it.
-
-It checks the GitHub secret, so the secret and the `TF_VAR_CLOUDFLARE_API_TOKEN`
-key must hold the same token. Fork and Dependabot pull requests have no secrets and
-get a "not checked" warning. Do not `/apply` while it is red: the apply
-would fail the same way.
+reusable workflow in `static` mode: it fails when a `.tf` file uses a Cloudflare
+type missing from the manifest, or the manifest lists one no longer used. It
+does not read the token: the apply token lives only in Secrets Manager, out of
+reach of pull requests, so a missing permission shows in the plan or the apply.
 
 To add a permission:
 
 1. Add the type and its groups to the manifest.
-2. In the Cloudflare dashboard, edit the Terraform token and add the permission
-   group with the scope shown in the check error.
-3. If you rolled the token instead, update the GitHub secret and the
-   `TF_VAR_CLOUDFLARE_API_TOKEN` key of the credentials secret.
-4. Re-run the failed job.
+2. In the Cloudflare dashboard, edit `fbrissi.dev Terraform apply (write)` and
+   add the permission group; add its Read group to
+   `fbrissi.dev Terraform plan (read-only)`.
+3. If you rolled a token instead, update the `TF_VAR_CLOUDFLARE_API_TOKEN` key
+   of its credentials secret.
+4. Re-run the plan.
 
 The token also needs Account API Tokens Read (granted by Account API Tokens
 Write) so the live check can read its own policies.
