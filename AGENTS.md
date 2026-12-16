@@ -90,7 +90,7 @@ Supported locales are `en` and `pt-BR`.
 
 Every release must add exactly one `CHANGELOG.md` entry headed `## vMAJOR.MINOR.PATCH`. A pull request that changes `terraform/` is applied with `/apply` before it merges (`.github/workflows/terraform.yml`, `terraform/README.md`); merging into `main` creates the matching GitHub release and tag and dispatches the deploy.
 
-- Deploys use `CLOUDFLARE_DEPLOY_API_TOKEN` (no longer managed by Terraform); the Terraform provider credentials live only in AWS Secrets Manager (`terraform/README.md`, "Credentials secret"), never in GitHub secrets.
+- Deploys read their credentials (`CLOUDFLARE_DEPLOY_API_TOKEN`, the Worker secrets, `STUDY_GROUP_SLUG`) from the AWS secret `deploy/fbrissi/fbrissi.dev` through the `production` environment role (`DEPLOY_ROLE_ARN`, `DEPLOY_SECRET_ID`), loaded after `yarn install`; never add them back as GitHub secrets; the Terraform provider credentials live only in AWS Secrets Manager (`terraform/README.md`, "Credentials secret"), never in GitHub secrets.
 - Production deploys only Semantic Versioning tags reachable from `main`.
 - Credential rotation (deployment token, Turnstile widget, SES keys) moves to Secrets Manager rotators from `fbrissi/secrets-rotation` (`terraform/README.md`).
 - Dependabot groups all updates into one pull request on the default branch, assigned to `fbrissi` (Terraform provider and TypeScript majors are ignored and upgraded manually); bring its changes into a pull request into `main` that adds a new `CHANGELOG.md` release (merging it releases and deploys).

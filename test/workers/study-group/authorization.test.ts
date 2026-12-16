@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { authorize, isPlatformAdminEmail, parseEmailAllowlist, resolveGroupRole, resolveRole, roles, type Role } from '@/workers/study-group/authorization';
 import { routes } from '@/workers/study-group/handler';
@@ -169,7 +169,12 @@ describe('request handling', () => {
     const w = await createWorld(h);
     await h.handler(request('POST', `/groups/${w.groupId}/materials`, { cookie: w.owner, body: { type: 'video', title: 'A' } }));
 
-    // Sessions created with the test clock (2026) are still valid against the real clock.
+    // Pin the system clock to the test clock so the 30-day sessions created above stay valid on any run date.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(h.clock.now);
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const drawn = await expectJson(await plain(request('POST', `/groups/${w.groupId}/rounds`, { cookie: w.owner, body: { mode: 'draw' } })), 201);
     expect(drawn.round.status).toBe('closed');
 
