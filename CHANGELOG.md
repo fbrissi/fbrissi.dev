@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.19
+
+### Added
+
+- One-shot `Deploy Secrets Seed` workflow (manual, environment `deploy-seed`): copies the deploy GitHub secrets into the AWS Secrets Manager secret `deploy/fbrissi/fbrissi.dev` through a temporary write-only role, so the values move without anyone seeing them. It is removed once the deploy workflow reads AWS. No site change.
+
 ## v0.5.18
 
 ### Changed
