@@ -14,7 +14,10 @@ the shared
 workflow with the root `infra` (this directory): every pull request that changes
 it gets a plan comment, and `/apply` applies the saved plan of the reviewed
 commit. Apply before merging: the release no longer waits for an apply after the
-merge.
+merge. `/apply` runs only while every other check of the head is green
+(`require-green-checks`), and the required `terraform` status stays pending
+until the plan's changes are applied, so a pull request with Terraform changes
+cannot merge (and deploy) before a successful apply.
 
 ### Credentials secret
 
