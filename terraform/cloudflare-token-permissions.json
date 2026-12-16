@@ -139,65 +139,6 @@
     }
   },
   "dataSources": {
-    "cloudflare_d1_databases": {
-      "endpoints": [
-        "/accounts/{account_id}/d1/database"
-      ],
-      "permissions": [
-        {
-          "scope": "account",
-          "group": "D1 Read",
-          "anyOf": [
-            "D1 Write"
-          ]
-        }
-      ]
-    },
-    "cloudflare_dns_records": {
-      "endpoints": [
-        "/zones/{zone_id}/dns_records"
-      ],
-      "permissions": [
-        {
-          "scope": "zone",
-          "group": "DNS Read",
-          "anyOf": [
-            "DNS Write"
-          ]
-        }
-      ]
-    },
-    "cloudflare_email_routing_rules": {
-      "endpoints": [
-        "/zones/{zone_id}/email/routing/rules"
-      ],
-      "permissions": [
-        {
-          "scope": "zone",
-          "group": "Email Routing Rules Read",
-          "anyOf": [
-            "Email Routing Rules Write"
-          ]
-        }
-      ]
-    },
-    "cloudflare_queues": {
-      "endpoints": [
-        "/accounts/{account_id}/queues"
-      ],
-      "permissions": [
-        {
-          "scope": "account",
-          "group": "Queues Read",
-          "anyOf": [
-            "Queues Write",
-            "Workers Scripts Read",
-            "Workers Scripts Write",
-            "Workers Admin"
-          ]
-        }
-      ]
-    },
     "cloudflare_turnstile_widgets": {
       "endpoints": [
         "/accounts/{account_id}/challenges/widgets"
