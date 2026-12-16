@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.15
+
+### Changed
+
+- Adds the Terraform pull request workflow caller (`fbrissi/github-actions` `terraform.yml@v3`) to the default branch first, because `/plan` and `/apply` comments run the workflow file of the default branch. It plans nothing until the S3 backend move merges. No site change.
+
 ## v0.5.14
 
 ### Changed
