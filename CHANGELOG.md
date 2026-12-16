@@ -7,7 +7,7 @@ All notable changes to this project are documented here. Release versions follow
 
 ### Changed
 
-- Removes `terraform/state_cleanup.tf`: the first apply on S3 already forgot the objects moved out of Terraform. No infrastructure or site change.
+- Removes `terraform/state_cleanup.tf`: the first apply on S3 already forgot the objects moved out of Terraform. The study group D1 databases declare `read_replication = { mode = "disabled" }`, the value Cloudflare already has, so plans stop showing a permanent in-place update. No infrastructure or site change.
 
 ## v0.5.16
 
