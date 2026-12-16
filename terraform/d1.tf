@@ -4,6 +4,11 @@ resource "cloudflare_d1_database" "study_group" {
   account_id = local.cloudflare_account_id
   name       = "${local.project_name}-study-group"
 
+  # Cloudflare returns this default; leaving it out makes every plan show an in-place update.
+  read_replication = {
+    mode = "disabled"
+  }
+
   lifecycle {
     prevent_destroy = true
   }
@@ -14,4 +19,8 @@ resource "cloudflare_d1_database" "study_group_sandbox" {
   count      = local.sandbox_count
   account_id = local.cloudflare_account_id
   name       = "${local.project_name}-sandbox-study-group"
+
+  read_replication = {
+    mode = "disabled"
+  }
 }
