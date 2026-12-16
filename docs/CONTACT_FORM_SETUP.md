@@ -62,51 +62,42 @@ open http://localhost:3000/contact
     - Add and verify `f.b.rissi@gmail.com` in Email Routing.
     - The Worker Email binding is restricted to this verified destination.
 
-### Step 2: Configure the Terraform Cloud Integrations
+### Step 2: Configure the Terraform Credentials and Turnstile Secret
 
-Terraform creates the Turnstile widget and synchronizes its keys to GitHub Actions.
-No Turnstile key is created or copied manually.
+The Terraform workflow runs on GitHub Actions with an S3 backend. Its AWS
+access, state bucket and provider credentials (Cloudflare tokens, the
+`rissi-terraform` GitHub App, Sentry integrations) come from repository
+variables and AWS Secrets Manager; see
+[`terraform/README.md`](../terraform/README.md) and the README "GitHub Secrets
+and Variables" section. No provider credential is a GitHub secret.
 
-Configure the `fbrissi-dev` Terraform Cloud workspace:
-
-- `CLOUDFLARE_API_TOKEN` - sensitive Terraform variable copied from the GitHub
-  secret of the same name by the Rotate Deployment Credentials workflow (see the
-  README for its permissions); do not set it manually.
-- `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, and sensitive
-  `GITHUB_APP_PEM_FILE` - Terraform variables of the `rissi-terraform` GitHub
-  App, installed only on `fbrissi/fbrissi.dev` with **Secrets: Read and write**
-  and **Variables: Read and write** repository permissions.
-
-Add this GitHub Actions secret:
-
-- `TFC_API_TOKEN` - a Terraform Cloud team token with **Write** access to the `fbrissi-dev` workspace (organization tokens cannot create runs). The release workflow uses it to wait for the VCS-triggered apply, and the credential rotation workflow uses it to update `CLOUDFLARE_API_TOKEN` and start runs. Mark it secret.
-
-Keep **Auto apply** disabled in the Terraform Cloud workspace. After reviewing the automatically generated plan, apply it manually. When a merge changes `terraform/`, the release workflow waits up to six hours for the Terraform Cloud run for that commit to succeed, then creates the tag and deploys. Releases without Terraform changes skip this wait.
+The Turnstile widget `fbrissi-dev-contact-form` is no longer managed by
+Terraform. Its secret key is the GitHub Actions secret `TURNSTILE_SECRET_KEY`,
+set by hand; Terraform still publishes the site key variables from the widget.
 
 ### Step 3: Provision and Deploy
 
-Merge the release pull request into `main`. Terraform Cloud applies the configuration, which creates the Turnstile widget and configures:
+Every pull request that changes `terraform/` gets a plan comment. Review it and
+comment `/apply` to apply the saved plan before merging. The apply configures:
 
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` as a GitHub Actions repository variable
 - `VITE_TURNSTILE_SITE_KEY` as a legacy GitHub Actions repository variable for older tagged releases
-- `TURNSTILE_SECRET_KEY` as a GitHub Actions repository secret
 
-After that apply succeeds, the release workflow creates the tag and deploys the site and Workers.
+Merge the release pull request into `main`; the release workflow creates the
+tag and deploys the site and Workers without waiting for a Terraform run.
 
 ### Recovering a Failed Release
 
 The `Release Orchestrator` workflow starts releases after merged pull requests.
-If that workflow fails after the Terraform Cloud apply, run the `Release` workflow
-manually from GitHub Actions with:
+If that workflow fails, run the `Release` workflow manually from GitHub Actions
+with:
 
 - `version` - the version from the current `main` commit's `CHANGELOG.md` entry
 - `prerelease` - whether to mark the GitHub release as a prerelease
 - `release_notes` - optional; when omitted, the matching `CHANGELOG.md` notes are used
 
-The manual workflow compares the current `main` commit with the previous release
-tag to determine whether Terraform changed, then waits for its Terraform Cloud
-apply before creating the tag. It can also resume a failed run after the tag was
-created, as long as that tag points to the current commit.
+It can also resume a failed run after the tag was created, as long as that tag
+points to the current commit.
 
 ## Infrastructure Managed by Terraform
 
@@ -114,7 +105,7 @@ Terraform manages:
 - ✅ Cloudflare Pages project and custom domain
 - ✅ Custom domain configuration
 - ✅ Cloudflare Queue (contact form messages)
-- ✅ Turnstile widget
+- ✅ Turnstile site key variables (the widget itself is no longer managed)
 - ✅ Email Routing activation and catch-all drop rule
 - ✅ `contact@fbrissi.dev` forwarding rule
 - ✅ `contato@fbrissi.dev` alias forwarding rule
@@ -200,8 +191,8 @@ The API Worker is in `workers/contact-api.ts`, the consumer Worker is in
 ### Terraform errors
 
 **Error: "Missing X-Auth-Key, X-Auth-Email or Authorization headers"**
-- Run the Rotate Deployment Credentials workflow in `manual` mode to copy the
-  `CLOUDFLARE_API_TOKEN` GitHub secret to Terraform Cloud, then start a new run.
+- Check the `TF_VAR_CLOUDFLARE_API_TOKEN` key of the Terraform credentials
+  secret in AWS Secrets Manager (`terraform/README.md`), then re-run the plan.
 
 ### Form submission fails
 
@@ -274,8 +265,7 @@ All services used are **free**:
 ## Security Notes
 
 1. **Never commit secrets**:
-   - Store provider credentials as sensitive Terraform Cloud workspace
-     environment variables.
+   - Store Terraform provider credentials only in AWS Secrets Manager.
 
 2. **Turnstile protection**:
    - Blocks bots and spam

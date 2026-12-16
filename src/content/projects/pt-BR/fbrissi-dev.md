@@ -46,7 +46,7 @@ A fila desacopla a requisição pública da entrega do e-mail, mantém a respost
 
 ## Infrastructure as Code
 
-O Terraform gerencia o projeto no Cloudflare Pages, domínio customizado, fila de contato, widget Turnstile e a variável e o secret do GitHub Actions necessários para os deploys. O Terraform Cloud também participa do fluxo de release: versões que alteram a infraestrutura aguardam o apply correspondente antes da criação da tag e do deploy da aplicação.
+O Terraform gerencia o projeto no Cloudflare Pages, domínio customizado, fila de contato, widget Turnstile e a variável e o secret do GitHub Actions necessários para os deploys. O Terraform roda no GitHub Actions com backend S3 e roles OIDC: todo pull request de infraestrutura recebe um plan, e o plan revisado é aplicado antes do merge, então as releases fazem o deploy da aplicação sem aguardar um apply.
 
 O desenvolvimento local reproduz as responsabilidades de produção com **Kool, Docker Compose, LocalStack SQS e Mailpit**. Assim, o fluxo completo de formulário, fila, consumidor e e-mail pode ser testado sem utilizar os serviços de produção.
 
@@ -58,7 +58,7 @@ O fluxo de release adiciona proteções operacionais importantes:
 
 - pull requests devem incluir exatamente uma entrada de changelog com Semantic Versioning
 - tags de release são validadas antes do deploy
-- alterações no Terraform aguardam a execução correspondente no Terraform Cloud
+- alterações no Terraform recebem plan no pull request e são aplicadas antes do merge
 - builds versionados publicam a aplicação estática no Cloudflare Pages
 - os Workers de contato são publicados separadamente pelo Wrangler
 - controles de concorrência evitam deploys de produção sobrepostos
@@ -76,7 +76,7 @@ Este projeto exercita experiência prática em várias disciplinas de engenharia
 - **Frontend:** React, TypeScript, roteamento, design responsivo, acessibilidade, Markdown e SEO
 - **Backend:** validação de requisições, APIs serverless, processamento assíncrono, composição de e-mails e retries
 - **Cloud:** Cloudflare Pages, Workers, Queues, Turnstile, Email Routing e secret bindings
-- **Infraestrutura:** Terraform, Terraform Cloud, separação de ambientes e Infrastructure as Code
+- **Infraestrutura:** Terraform, backend de estado no S3, separação de ambientes e Infrastructure as Code
 - **Entrega:** GitHub Actions, automação de releases, Semantic Versioning, orquestração de deploy e quality gates
 - **Testes:** testes unitários, de componentes, rotas, Workers, infraestrutura local e cobertura rigorosa
 - **Arquitetura:** separação de conteúdo, entrega static-first, fluxos orientados a eventos, segurança e simplicidade operacional

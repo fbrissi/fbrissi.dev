@@ -90,7 +90,7 @@ Supported locales are `en` and `pt-BR`.
 
 Every release must add exactly one `CHANGELOG.md` entry headed `## vMAJOR.MINOR.PATCH`. A pull request that changes `terraform/` is applied with `/apply` before it merges (`.github/workflows/terraform.yml`, `terraform/README.md`); merging into `main` creates the matching GitHub release and tag and dispatches the deploy.
 
-- Deploys use `CLOUDFLARE_DEPLOY_API_TOKEN` (no longer managed by Terraform); `CLOUDFLARE_API_TOKEN` is only the Terraform credential.
+- Deploys use `CLOUDFLARE_DEPLOY_API_TOKEN` (no longer managed by Terraform); the Terraform provider credentials live only in AWS Secrets Manager (`terraform/README.md`, "Credentials secret"), never in GitHub secrets.
 - Production deploys only Semantic Versioning tags reachable from `main`.
 - Credential rotation (deployment token, Turnstile widget, SES keys) moves to Secrets Manager rotators from `fbrissi/secrets-rotation` (`terraform/README.md`).
 - Dependabot groups all updates into one pull request on the default branch, assigned to `fbrissi` (Terraform provider and TypeScript majors are ignored and upgraded manually); bring its changes into a pull request into `main` that adds a new `CHANGELOG.md` release (merging it releases and deploys).
@@ -104,8 +104,8 @@ Every release must add exactly one `CHANGELOG.md` entry headed `## vMAJOR.MINOR.
 ## Terraform Credentials
 
 - When a change under `terraform/` adds a provider resource or data source type, a `cloudflare_ruleset` phase, or changes what an existing resource manages, update `terraform/cloudflare-token-permissions.json` and `terraform/README.md`; the shared `fbrissi/github-actions` terraform-permissions check validates both in CI.
-- Before the pull request is merged, tell the owner exactly which permission to add to which credential: the Cloudflare Terraform token (`CLOUDFLARE_API_TOKEN`), the manually created AWS role `fbrissi-dev-terraform`, or the `rissi-terraform` GitHub App.
-- Do not merge while the `Terraform / Cloudflare token permissions` check is red; the release apply would fail the same way.
+- Before the pull request is merged, tell the owner exactly which permission to add to which credential: the Cloudflare tokens `fbrissi.dev Terraform apply (write)` and `fbrissi.dev Terraform plan (read-only)`, the AWS plan and apply roles of the bootstrap root outside this repository, the `rissi-terraform` and `rissi-terraform-plan` GitHub Apps, or the Sentry integrations `fbrissi.dev Terraform apply (write)` and `fbrissi.dev Terraform plan (read-only)`.
+- Do not merge while the `Terraform / Cloudflare token permissions` check is red; the `/apply` would fail the same way.
 
 ## Validation
 
