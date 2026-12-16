@@ -172,7 +172,9 @@ describe('request handling', () => {
     // Pin the system clock to the test clock so the 30-day sessions created above stay valid on any run date.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(h.clock.now);
-    onTestFinished(() => vi.useRealTimers());
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const drawn = await expectJson(await plain(request('POST', `/groups/${w.groupId}/rounds`, { cookie: w.owner, body: { mode: 'draw' } })), 201);
     expect(drawn.round.status).toBe('closed');
 
