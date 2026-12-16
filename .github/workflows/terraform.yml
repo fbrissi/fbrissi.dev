@@ -18,9 +18,6 @@ jobs:
       statuses: write
     with:
       require-green-checks: "true"
-      # Bootstrap only: main still runs Terraform on HCP until the S3 move (PR "move terraform to s3 backend") merges,
-      # so this caller must not plan the root when only workflow files change. That PR removes this line.
-      always-plan-pattern: ""
       roots: |
         [
           {"name": "infra", "dir": "terraform"}

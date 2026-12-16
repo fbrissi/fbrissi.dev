@@ -13,11 +13,12 @@ queues and SES identity behind them. One person runs everything: Filipe Bojikian
 
 - **Access control:**
   - Cloudflare, AWS, Google Cloud and GitHub accounts use strong passwords and two-factor authentication.
-  - Deploys use a scoped Cloudflare token created by Terraform (`terraform/credentials.tf`), rotated twice a year by
-    `rotate-credentials.yml`.
-  - AWS access is through Terraform Cloud OIDC to the `fbrissi-dev-terraform` role. The SES sending key can only call
-    `ses:SendEmail` from notifications@fbrissi.dev.
-  - Secrets live only in GitHub Actions secrets, Terraform Cloud and the Worker secrets; never in the repository.
+  - Deploys use a scoped Cloudflare deployment token, maintained by hand until its rotation moves to AWS Secrets
+    Manager.
+  - Terraform reaches AWS through GitHub OIDC: a read-only plan role and an apply role limited to the `terraform-infra`
+    environment, which deploys only from `main`. Its provider credentials live only in AWS Secrets Manager. The SES
+    sending key can only call `ses:SendEmail` from notifications@fbrissi.dev.
+  - Secrets live only in AWS Secrets Manager, GitHub Actions secrets and the Worker secrets; never in the repository.
 - **Application:**
   - HTTPS everywhere (HSTS); a strict Content-Security-Policy; `__Host-` session cookies that are HttpOnly, Secure and
     SameSite. Only a SHA-256 hash of the session token is stored.

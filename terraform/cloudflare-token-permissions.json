@@ -2,8 +2,8 @@
   "$comment": "Single source of truth for the Cloudflare API token Terraform uses. Each Cloudflare resource and data source type in terraform/*.tf maps to the API permission groups it needs, taken from the x-api-token-group values of the Cloudflare OpenAPI spec for every endpoint the type calls; anyOf lists other groups that also satisfy it. Checked in CI by the fbrissi/github-actions terraform-permissions reusable workflow (manifest format: actions/terraform-permissions/README.md).",
   "credential": {
     "githubSecret": "CLOUDFLARE_API_TOKEN",
-    "terraformCloudVariable": "CLOUDFLARE_API_TOKEN",
-    "syncHint": "run rotate-credentials.yml in manual mode"
+    "terraformCloudVariable": "TF_VAR_CLOUDFLARE_API_TOKEN",
+    "syncHint": "update the TF_VAR_CLOUDFLARE_API_TOKEN key of the Secrets Manager secret terraform/fbrissi/fbrissi.dev with the same token"
   },
   "scopes": {
     "account": {
@@ -15,18 +15,6 @@
     }
   },
   "resources": {
-    "cloudflare_account_token": {
-      "endpoints": [
-        "/accounts/{account_id}/tokens",
-        "/accounts/{account_id}/tokens/{token_id}"
-      ],
-      "permissions": [
-        {
-          "scope": "account",
-          "group": "Account API Tokens Write"
-        }
-      ]
-    },
     "cloudflare_d1_database": {
       "endpoints": [
         "/accounts/{account_id}/d1/database",
@@ -148,34 +136,21 @@
           "group": "Workers R2 Storage Write"
         }
       ]
-    },
-    "cloudflare_turnstile_widget": {
-      "endpoints": [
-        "/accounts/{account_id}/challenges/widgets",
-        "/accounts/{account_id}/challenges/widgets/{sitekey}"
-      ],
-      "permissions": [
-        {
-          "scope": "account",
-          "group": "Turnstile Sites Write",
-          "anyOf": [
-            "Account Settings Write"
-          ]
-        }
-      ]
     }
   },
   "dataSources": {
-    "cloudflare_account_api_token_permission_groups_list": {
+    "cloudflare_turnstile_widgets": {
       "endpoints": [
-        "/accounts/{account_id}/tokens/permission_groups"
+        "/accounts/{account_id}/challenges/widgets"
       ],
       "permissions": [
         {
           "scope": "account",
-          "group": "Account API Tokens Read",
+          "group": "Turnstile Sites Read",
           "anyOf": [
-            "Account API Tokens Write"
+            "Turnstile Sites Write",
+            "Account Settings Read",
+            "Account Settings Write"
           ]
         }
       ]

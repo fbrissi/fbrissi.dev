@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.7.0"
+  required_version = "~> 1.17"
 
   required_providers {
     aws = {
@@ -14,28 +14,19 @@ terraform {
       source  = "integrations/github"
       version = "~> 6.0"
     }
-    random = {
-      source  = "hashicorp/random"
-      version = "~> 3.0"
-    }
     sentry = {
       source  = "jianyuan/sentry"
       version = "~> 0.15"
     }
   }
 
-  cloud {
-    hostname     = "app.terraform.io"
-    organization = "fbrissi"
-
-    workspaces {
-      name = "fbrissi-dev"
-    }
-  }
+  # Partial configuration: the Terraform workflow (.github/workflows/terraform.yml) passes the bucket, key, region,
+  # encryption and lock settings.
+  backend "s3" {}
 }
 
-# Credentials come from Terraform Cloud dynamic provider credentials (TFC_AWS_PROVIDER_AUTH and TFC_AWS_RUN_ROLE_ARN
-# workspace variables) for the manually created fbrissi-dev-terraform role; no AWS key is stored. See README "AWS Access".
+# Credentials come from the environment: the Terraform workflow assumes its plan or apply role through GitHub OIDC; no
+# AWS key is stored. See terraform/README.md.
 provider "aws" {
   region              = local.aws_region
   allowed_account_ids = [local.aws_account_id]
