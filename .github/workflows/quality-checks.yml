@@ -321,3 +321,6 @@ jobs:
     uses: fbrissi/github-actions/.github/workflows/release-note.yml@v3
     permissions:
       contents: read
+    with:
+      # CI-only changes need no release, so they deploy nothing.
+      exempt-paths: ".github/* AGENTS.md CLAUDE.md README.md"
