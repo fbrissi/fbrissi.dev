@@ -3,12 +3,6 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
-## v0.5.21
-
-### Changed
-
-- CI: PR Fix grants `actions: read` to the shared `fbrissi/github-actions` workflow, ready for its next major version (no effect on `@v3`), and Dependabot ignores major updates of `fbrissi/github-actions`, so a major is adopted by hand. No site change.
-
 ## v0.5.20
 
 ### Changed
