@@ -55,14 +55,17 @@ This repository enables only:
   `code-review` environment; its commits go to the pull request head branch,
   never `main`, and then follow the AI pull-request loop described in
   `AGENTS.md` (Releases).
+- `/ai-resume` (`.github/workflows/ai-resume.yml`): starts again, on `main`, a
+  `code-review`, `qa`, `pr-fix`, `merge-decision`, or `dependency-update` stage
+  that stopped and asked for a person. It runs no agent and acts as the
+  `AGENT_APP_*` App in the `ai-publish` environment, which needs Issues and
+  Actions read and write.
 - `/branch-update` (`.github/workflows/branch-update-command.yml`): on a pull
   request, runs as the `AGENT_APP_*` App in the `code-review` environment. When
   Quality Checks fails and the branches are behind (a `release/*` base behind
   `main`, or the head behind its base), a comment suggests it and mentions the
   responsible people; the command brings `main` into the base, then the base
   into the head, each after a safe read-only review, never forced.
-
-There is no `ai-resume.yml` caller, so `/ai-resume` does nothing here.
 
 ## Folder Structure
 
