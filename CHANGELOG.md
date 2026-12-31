@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. Release versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.5.21
+
+### Added
+
+- `/ai-resume [stage] [instructions]` on a pull request starts again a stage of the AI pull-request loop that stopped and asked for a person (`.github/workflows/ai-resume.yml`).
+
+### Changed
+
+- Workflow callers use `fbrissi/github-actions` `@v4` (was `@v3`) and drop the `ai-skills-ref: v1` pin, so the AI stages install the version's default skills. Code Review takes `instructions` for one run and reads the installed packages without running their scripts, and the Terraform workflow grants `actions: read` and `checks: read`.
+- Updates dependencies: `@aws-sdk/client-sqs` 3.1173.0 and `nodemailer` 10.6.11 (local contact and study group services), `postcss` 8.5.33 (the built CSS is identical), and `vitest`, `@vitest/coverage-v8` 5.1.1 and `@testing-library/jest-dom` 8.0.0 (tests). No site change.
+
 ## v0.5.20
 
 ### Changed
