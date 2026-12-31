@@ -10,8 +10,10 @@ permissions: {}
 
 jobs:
   terraform:
-    uses: fbrissi/github-actions/.github/workflows/terraform.yml@v3
+    uses: fbrissi/github-actions/.github/workflows/terraform.yml@v4
     permissions:
+      actions: read
+      checks: read
       contents: read
       id-token: write
       pull-requests: write
